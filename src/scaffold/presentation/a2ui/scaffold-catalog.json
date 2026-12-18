@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "scaffold-ui@1",
+  "title": "Scaffold A2UI component catalog",
+  "components": {
+    "Column": {"required": ["children"], "properties": {"children": {"type": "array", "items": {"type": "string"}}, "gap": {"enum": ["sm", "md", "lg"]}}},
+    "Row": {"required": ["children"], "properties": {"children": {"type": "array", "items": {"type": "string"}}, "align": {"enum": ["start", "center", "end", "between"]}}},
+    "Card": {"required": ["child"], "properties": {"child": {"type": "string"}, "tone": {"enum": ["default", "success", "warning", "danger", "info"]}}},
+    "Text": {"required": ["text"], "properties": {"text": {"type": "string"}, "variant": {"enum": ["title", "body", "caption", "code"]}}},
+    "Badge": {"required": ["text"], "properties": {"text": {"type": "string"}, "tone": {"enum": ["default", "success", "warning", "danger", "info"]}}},
+    "Progress": {"required": ["value"], "properties": {"value": {"type": "number", "minimum": 0, "maximum": 1}, "label": {"type": "string"}}},
+    "Steps": {"required": ["total", "current"], "properties": {"total": {"type": "integer", "minimum": 1, "maximum": 10}, "current": {"type": "integer", "minimum": 0}, "labels": {"type": "array", "items": {"type": "string"}}}},
+    "Citation": {"required": ["index", "title"], "properties": {"index": {"type": "integer", "minimum": 1}, "title": {"type": "string"}, "page": {"type": "integer"}, "snippet": {"type": "string"}, "url": {"type": "string"}, "supported": {"type": "boolean"}}},
+    "TextField": {"required": ["label", "action"], "properties": {"label": {"type": "string"}, "placeholder": {"type": "string"}, "action": {"$ref": "#/$defs/Action"}}},
+    "Button": {"required": ["label", "action"], "properties": {"label": {"type": "string"}, "variant": {"enum": ["primary", "secondary", "danger"]}, "action": {"$ref": "#/$defs/Action"}}},
+    "Table": {"required": ["columns", "rows"], "properties": {"columns": {"type": "array", "items": {"type": "string"}}, "rows": {"type": "array", "items": {"type": "array"}}}}
+  },
+  "$defs": {
+    "Action": {"type": "object", "required": ["event"], "properties": {"event": {"type": "object", "required": ["name"], "properties": {"name": {"type": "string"}, "context": {"type": "object"}}}}}
+  }
+}

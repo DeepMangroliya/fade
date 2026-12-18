@@ -107,3 +107,7 @@ forbidden_modules = ["scaffold.presentation", "scaffold.agent", "scaffold.data_a
 module = ["scaffold.data_access.*"]
 disallow_untyped_calls = false
 warn_return_any = false
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI's dependency markers are meant to sit in argument defaults.
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Header", "fastapi.Query"]
