@@ -4,9 +4,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from scaffold.agent.advisor.advisor_service import Advisor
+from scaffold.agent.feedback.comparisons import ComparisonMaker
 from scaffold.agent.ingestion.pipeline import IngestionPipeline
+from scaffold.agent.knowledge.card_drafter import CardDrafter
+from scaffold.agent.knowledge.studio import Studio
 from scaffold.agent.retrieval.hybrid_search import HybridSearch
-from scaffold.agent.surfaces.tutor import build_tutor_agent
+from scaffold.agent.surfaces.tutor import build_helper_agent, build_tutor_agent
 from scaffold.agent.turn.context_loading import ContextLoader
 from scaffold.agent.turn.reply_checker import ReplyChecker
 from scaffold.agent.turn.tutor_turn import TutorTurn
@@ -22,6 +26,8 @@ class AgentServices:
     search: HybridSearch
     ingestion: IngestionPipeline
     tutor: TutorTurn
+    studio: Studio
+    advisor: Advisor
 
 
 def build_agent_services(settings: ScaffoldSettings, data: DataAccess) -> AgentServices:
@@ -37,4 +43,16 @@ def build_agent_services(settings: ScaffoldSettings, data: DataAccess) -> AgentS
         pedagogy=settings.pedagogy,
         retrieval=settings.retrieval,
     )
-    return AgentServices(pack, search, IngestionPipeline(data.materials, data.index, data.embedder), tutor)
+    helper = build_helper_agent(settings.model)
+    studio = Studio(
+        pack=pack,
+        cards=data.cards,
+        feedback=data.feedback,
+        audit=data.audit,
+        warehouse=data.warehouse,
+        drafter=CardDrafter(helper, data.index),
+        comparisons=ComparisonMaker(helper, search),
+    )
+    advisor = Advisor(agent=helper, warehouse=data.warehouse, outreach=data.outreach, audit=data.audit)
+    ingestion = IngestionPipeline(data.materials, data.index, data.embedder)
+    return AgentServices(pack, search, ingestion, tutor, studio, advisor)

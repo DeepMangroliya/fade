@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from scaffold.agent.registration import build_agent_services
 from scaffold.data_access.registration import build_data_access
-from scaffold.presentation.api import session, tutor
+from scaffold.presentation.api import advisor, session, studio, tutor
 from scaffold.presentation.resources import AppResources
 from scaffold.shared.observability import setup_tracing
 from scaffold.shared.settings import ScaffoldSettings
@@ -40,7 +40,7 @@ def create_app(settings: ScaffoldSettings | None = None) -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
-    for module in (session, tutor):
+    for module in (session, tutor, studio, advisor):
         app.include_router(module.router)
 
     @app.get("/api/health")

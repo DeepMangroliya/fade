@@ -64,7 +64,7 @@ class Warehouse:
         self._client = bigquery.Client(project=project, credentials=credentials, client_options=options)
         self.project = project
         self.dataset = dataset
-        self._max_bytes = max_bytes
+        self.max_bytes = max_bytes
 
     def table(self, name: str) -> str:
         return f"`{self.project}.{self.dataset}.{name}`"
@@ -107,7 +107,7 @@ class Warehouse:
     async def query(self, sql: str, params: dict[str, Any] | None = None) -> list[dict[str, Any]]:
         """Run a read query under the byte cap and return plain dict rows."""
         config = bigquery.QueryJobConfig(
-            maximum_bytes_billed=self._max_bytes,
+            maximum_bytes_billed=self.max_bytes,
             query_parameters=[_param(k, v) for k, v in (params or {}).items()],
         )
 

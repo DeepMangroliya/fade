@@ -25,3 +25,9 @@ def build_tutor_agent(cfg: ModelCfg) -> Agent[None, str]:
     return Agent(
         build_model(cfg, cfg.tutor), instructions=SYSTEM, model_settings=settings, name="scaffold-tutor"
     )
+
+
+def build_helper_agent(cfg: ModelCfg) -> Agent[None, str]:
+    """The background writer for card drafts, comparisons, SQL and outreach; never student-facing in real time."""
+    settings = ModelSettings(max_tokens=cfg.max_tokens, temperature=0.2, timeout=cfg.timeout_s)
+    return Agent(build_model(cfg, cfg.helper), model_settings=settings, name="scaffold-helper")
