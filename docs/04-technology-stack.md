@@ -1,6 +1,7 @@
 # 04 — Technology stack
 
-**Status:** every technology below is 📐 chosen, not yet integrated. No
+**Status (2026-12-18):** integrated and running locally against emulators; see
+[05 §1](05-engineering-implementation.md). The original note follows. No
 `pyproject.toml` exists yet.
 
 **How these were chosen.** The brief fixed the stack to match the author's

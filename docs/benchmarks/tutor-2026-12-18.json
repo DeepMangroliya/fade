@@ -1,0 +1,58 @@
+{
+  "measured_at": "2026-12-18T05:47:08.897386+00:00",
+  "environment": {
+    "machine": "macOS-26.6.2-arm64-arm-64bit",
+    "python": "3.11.4",
+    "model": "qwen2.5:3b",
+    "embedder": "nomic-embed-text",
+    "provider": "ollama",
+    "stack": "local emulators (Firestore, BigQuery, GCS), redis-stack, Ollama"
+  },
+  "latency_ms": {
+    "ttft": {
+      "p50": 4744.8,
+      "p95": 7916.2
+    },
+    "retrieval.candidates": {
+      "p50": 81.5,
+      "p95": 357.7
+    },
+    "context.load": {
+      "p50": 83.0,
+      "p95": 361.3
+    },
+    "model.first_token": {
+      "p50": 4688.9,
+      "p95": 7467.2
+    },
+    "model.total": {
+      "p50": 10356.4,
+      "p95": 23214.9
+    },
+    "total": {
+      "p50": 10748.6,
+      "p95": 23266.3
+    }
+  },
+  "client_ttft_ms": {
+    "p50": 4749.8,
+    "p95": 7933.8
+  },
+  "tokens": {
+    "input_mean": 862.4,
+    "output_mean": 70.9
+  },
+  "grounding": {
+    "concept_questions": 27,
+    "answered_from_material": 27,
+    "replies_with_citations": 21,
+    "fabricated_markers_total": 0,
+    "unsupported_cited_sentences_total": 6,
+    "off_topic_questions": 6,
+    "off_topic_correctly_refused": 5
+  },
+  "leaks": {
+    "turns_below_worked_level": 30,
+    "turns_stating_the_answer": 8
+  }
+}

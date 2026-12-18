@@ -1,6 +1,8 @@
 # 05 — Engineering implementation
 
-**Status of every subsystem below: 📐 Designed — no code exists.** Module and
+**Status:** the build is in `src/scaffold/` and `web/`. Section 1 below is the
+implementation record; the rest of this document is the original design, kept for
+its reasoning. Where the build departed from the design, section 1 says so. Module and
 class names are the *planned* names; they are the contract the first code must
 follow, and this doc is updated when the code differs. Sections "Challenges
 encountered", "Solutions implemented" and "Final outcome" are empty by
@@ -12,6 +14,44 @@ AI internals are in [07](07-ai-and-agent-engineering.md); memory and knowledge
 internals in [08](08-memory-and-knowledge-systems.md); storage in [06](06-data-architecture.md).
 
 ---
+
+
+## 1. Implementation record (2026-12-18)
+
+✅ = covered by a passing unit test or live scenario ([10](10-testing-and-evaluation.md)).
+🟡 = implemented and exercised by hand, without a dedicated test.
+
+| Subsystem | Status | Where | Notes |
+|---|---|---|---|
+| Layer contracts (presentation → agent → data_access → shared; packs import only shared) | ✅ | `pyproject.toml` `[tool.importlinter]` | 3 contracts kept. `include_external_packages` had to be switched on before the `pydantic_ai` ban was actually checked (J-014) |
+| Settings, Scope, exceptions, tracing helper | ✅ | `shared/` | `Timings.step` records a span and the milliseconds for every step |
+| Firestore stores (learning records, cards, feedback, outreach, audit) | ✅ | `data_access/firestore/` | Every student read and write is under `students/{scope.user_id}`; mastery updates are transactional |
+| BigQuery warehouse | ✅ | `data_access/bigquery/client.py` | Byte cap on every query; dry-run before advisor SQL |
+| Cloud Storage for originals | ✅ | `data_access/storage/client.py` | |
+| Vector + BM25 index (redisvl) | ✅ | `data_access/vectors/course_index.py` | One HNSW cosine field and one BM25 text field per chunk |
+| Ingestion: extract, normalize, chunk, tag, embed, index | ✅ | `agent/ingestion/` | PDF, PPTX, DOCX, Markdown. 6 lectures (197 pages) became 181 chunks in 16 s |
+| Hybrid retrieval (weighted RRF; reranker optional) | ✅ | `agent/retrieval/hybrid_search.py` | Reranking is off by default: it lowered recall here (J-011) |
+| Grounding: [S#] mapping, invented-marker removal, support check | ✅ | `agent/retrieval/grounding.py` | |
+| Insufficient-evidence path | ✅ | `agent/turn/tutor_turn.py` | No model call when the best similarity is under 0.64 |
+| Hint ladder, genuine-attempt check, assessment mode | ✅ | `agent/pedagogy/hint_policy.py` | Decided in code; shown to the student with its reason |
+| Answer grading against the pack's key | ✅ | `agent/pedagogy/grading.py` | Correct answers never call the model |
+| Leak check (stated answer + similarity to the worked solution) | ✅ | `agent/pedagogy/leak_check.py`, `agent/turn/reply_checker.py` | Sentence-buffered below the analogy level, whole-reply at the analogy level and in assessment mode |
+| Mastery: knowledge tracing with forgetting | ✅ | `agent/memory/mastery.py` | |
+| Input screening (injection, personal data) | ✅ | `agent/guardrails/screening.py` | Pattern-based; see limitations in [14](14-current-state-and-roadmap.md) |
+| Tutor turn: parallel context load, streamed checked reply, background persistence | ✅ | `agent/turn/` | Learning events go to BigQuery after the reply |
+| Session summaries | 📐 | — | Not built: the turn reads the latest summary, but nothing writes one yet |
+| Studio: stuck concepts, card drafting, approval lifecycle | ✅ | `agent/knowledge/` | Approval with edits becomes a preference pair |
+| Comparisons and rankings into preference pairs | 🟡 | `agent/feedback/comparisons.py` | UI and route built; no automated test of a ranking |
+| Reward model (Bradley–Terry) with eval gate | ✅ | `agent/feedback/reward_model.py` | Gate counts only real instructor pairs |
+| TRL reward-model / DPO training scripts | 📐 | — | Not written; the feature-based reward model stands in (ADR-0010) |
+| Advisor risk model + fairness report | ✅ | `agent/advisor/risk_model.py` | scikit-learn, on synthetic data only |
+| Advisor natural-language SQL with policy | ✅ | `agent/advisor/sql_policy.py`, `data_questions.py` | |
+| Outreach drafts with approval and audit | ✅ | `agent/advisor/outreach.py`, `advisor_service.py` | Nothing is sent |
+| A2UI catalog, server-built views, validation | ✅ | `presentation/a2ui/` | ADR-0013 |
+| AG-UI SSE stream | ✅ | `presentation/streaming/tutor_stream.py` | |
+| Local demo sign-in (JWT) and role checks | ✅ | `presentation/auth/tokens.py` | Issuing is refused unless `env=local` |
+| Web app (tutor, studio, advisor, live tests) | ✅ | `web/` | 12 live scenarios |
+| Scheduler for background jobs | 📐 | — | Retraining runs from buttons and routes, not a schedule |
 
 ## 1. Tutor and the hint ladder
 

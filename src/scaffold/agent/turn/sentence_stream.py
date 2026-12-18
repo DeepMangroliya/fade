@@ -26,12 +26,23 @@ class SentenceBuffer:
         rest, self._pending = self._pending, ""
         return rest
 
+    def _after_inline_code(self, position: int) -> int | None:
+        close = self._pending.find("`", position)
+        if close == -1:
+            return None
+        following = _BOUNDARY.search(self._pending, close + 1)
+        return following.end() if following else None
+
     def _next_release(self) -> int | None:
         """End of the next releasable piece: a sentence, or a whole code block once it closes."""
         match = _BOUNDARY.search(self._pending)
         if match is None:
             return None
-        if self._pending[: match.start()].count(FENCE) % 2 == 0:
+        before = self._pending[: match.start()]
+        if before.count(FENCE) % 2 == 0:
+            # Inside inline code such as `{'a': 1, 'b': 2}` a "." or ":" is not a sentence end.
+            if before.replace(FENCE, "").count("`") % 2 == 1:
+                return self._after_inline_code(match.start())
             return match.end()
         # Splitting a code block on "." or newlines would break the code, so wait for its closing fence.
         close = self._pending.find(FENCE, self._pending.find(FENCE) + len(FENCE))

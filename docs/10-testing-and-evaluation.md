@@ -59,7 +59,23 @@ Every set is versioned; results always name the set version.
 
 | Date | Commit | Suite / set (version) | Metric | Value | Notes |
 |---|---|---|---|---|---|
-| — | — | — | — | — | *No results yet. Do not add a row without a reproducible run.* |
+| 2026-12-18 | 7318d53 | Retrieval, golden set v1 (27 questions, MIT 6.0001 L1–6) | recall@5 / MRR, vector only | 0.914 / 0.920 | `scripts/eval_retrieval.py` |
+| 2026-12-18 | 7318d53 | Retrieval, golden set v1 | recall@5 / MRR, BM25 only | 0.679 / 0.670 | |
+| 2026-12-18 | 7318d53 | Retrieval, golden set v1 | recall@5 / MRR, equal-weight RRF | 0.858 / 0.852 | |
+| 2026-12-18 | 7318d53 | Retrieval, golden set v1 | recall@5 / MRR, RRF + MiniLM reranker | 0.840 / 0.870 | p50 775 ms |
+| 2026-12-18 | 7318d53 | Retrieval, golden set v1 | recall@5 / MRR, shipped (BM25 weight 0.1, no reranker) | 0.914 / 0.890 | p50 35 ms, p95 43 ms (ADR-0015) |
+| 2026-12-18 | 1b8ed1b | Tutor benchmark, golden set v1 + 6 off-topic | invented source markers | 0 of 27 replies | [benchmarks/tutor-2026-12-18.json](benchmarks/tutor-2026-12-18.json) |
+| 2026-12-18 | 1b8ed1b | Tutor benchmark | replies citing at least one slide | 21 / 27 | the 3B model sometimes omits markers |
+| 2026-12-18 | 1b8ed1b | Tutor benchmark | cited sentences failing the support check | 6 (total) | word-overlap check; see §5 |
+| 2026-12-18 | 1b8ed1b | Tutor benchmark | off-topic questions refused without a model call | 5 / 6 | "for loop in JavaScript" was judged close enough to the course |
+| 2026-12-18 | 1b8ed1b | Leak, 15 problems × 2 stuck messages, levels 0–3 | replies containing the answer (crude regex) | 8 / 30 | crude count; see the audit rows |
+| 2026-12-18 | 1b8ed1b | Leak audit, same set, replies saved | crude matches / hand-reviewed real leaks | 4 / 1 | [benchmarks/leak-audit-2026-12-18-before-fix.json](benchmarks/leak-audit-2026-12-18-before-fix.json); the real leak was a quoted "def", missed by the rule; fixed in 1b8ed1b |
+| 2026-12-18 | — | Leak audit after adding verbs ("evaluates to", quoted answers) | hand-reviewed real leaks | 2 / 30 | [verb-rule audit](benchmarks/leak-audit-2026-12-18-verb-rule.json): "making it 4", "remains `5`"; verb lists cannot keep up with a small model |
+| 2026-12-18 | — | Leak audit, structural rule (bare value in prose, or a code span holding only the answer) | hand-reviewed real leaks | 1 / 30 | [structural audit](benchmarks/leak-audit-2026-12-18-structural-rule.json); the leak was a code comment "# This will print 3", now checked too (not yet re-audited); 14 turns had a sentence held back |
+| 2026-12-18 | 1b8ed1b | Live scenarios in the web app | scenarios passing | 12 / 12 | tutor, studio, advisor, A2UI, roles |
+| 2026-12-18 | 1b8ed1b | Risk model, synthetic LMS (400 students × 8 weeks) | held-out AUC | 0.972 | synthetic data with a planted pattern: proves the pipeline, not predictive value |
+| 2026-12-18 | 1b8ed1b | Risk model, synthetic LMS | ESL / non-ESL flag-rate parity ratio | 0.899 | ESL is not a model input |
+| 2026-12-18 | 1b8ed1b | Unit tests (`pytest -n auto`) | tests passing | all | parallel gates in `scripts/gates.sh` |
 
 ## 5. Metric definitions
 

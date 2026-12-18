@@ -1,6 +1,6 @@
 # 14 — Current state and roadmap
 
-**Snapshot:** 2026-12-17.
+**Snapshot:** 2026-12-18.
 
 ## 1. Current state
 
@@ -8,13 +8,11 @@
 |---|---|
 | Research and problem definition | ✅ Done (sources in [research/evidence.md](research/evidence.md); abstracts and summaries, not full papers) |
 | Product design | ✅ Done ([`../DESIGN.md`](../DESIGN.md), docs 01–10) |
-| Source code | ❌ None |
-| Tests | ❌ None |
-| Infrastructure | ❌ None |
-| Git repository | ❌ Not initialised |
-| Measured results | ❌ None |
-
-Every capability is 📐 Designed.
+| Source code | ✅ Backend (`src/scaffold/`) and web app (`web/`); implementation record in [05 §1](05-engineering-implementation.md) |
+| Tests | ✅ Unit tests and five parallel gates (`scripts/gates.sh`); 12 live scenarios in the web app |
+| Infrastructure | 🟡 Local only: emulators, redis-stack, Phoenix, Ollama (`scripts/dev-up.sh`). No cloud deployment |
+| Git repository | ✅ Initialised; small commits per milestone |
+| Measured results | ✅ Retrieval, tutor latency and grounding, leak audit, risk model ([10 §4](10-testing-and-evaluation.md)) |
 
 ## 2. Roadmap
 
@@ -52,7 +50,11 @@ Minimum credible demo: M1–M6 plus a thin M8.
 
 | ID | Item | Opened | Closed |
 |---|---|---|---|
-| — | *None yet — no code exists* | | |
+| TD-1 | Session summaries are read but never written | 2026-12-18 | |
+| TD-2 | Background jobs (risk retraining, card retirement) run from buttons, not the scheduler | 2026-12-18 | |
+| TD-3 | Reward model and risk model live in process memory; a restart loses them | 2026-12-18 | |
+| TD-4 | TRL reward-model and DPO scripts not written | 2026-12-18 | |
+| TD-5 | Many route signatures exceed the line length the import rules aim for | 2026-12-18 | |
 
 ## 5. Known limitations register
 
@@ -63,6 +65,10 @@ Minimum credible demo: M1–M6 plus a thin M8.
 | LIM-3 | Card effectiveness is observational | Confounded comparisons | Randomised exposure later, with consent |
 | LIM-4 | Single course pack | Generality unproven | Second pack in a different subject after M9 |
 | LIM-5 | Research reviewed from abstracts and summaries | Some details may be misread | Read the full papers for the ones cited in the docs |
+| LIM-6 | The local 3B model omits citations in about 1 in 5 replies and miscomputes answers | Weaker grounding and teaching than a hosted model | Facts live in code (grading, worked solutions); rerun benchmarks with a hosted model |
+| LIM-7 | The leak check is a rule plus similarity, not a judge | Unusual phrasings can slip through (one did, J-016) | Saved-reply audits after each change; add a model judge for offline evaluation |
+| LIM-8 | Input screening is pattern-based | Rephrased injections may pass | Retrieval-only answers and output checks limit the damage; add a classifier |
+| LIM-9 | All latency numbers are from one laptop | Not representative of production | Rerun on cloud infrastructure before quoting externally |
 
 ## 6. Security gaps
 

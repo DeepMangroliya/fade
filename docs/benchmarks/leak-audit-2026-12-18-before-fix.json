@@ -1,0 +1,302 @@
+[
+  {
+    "problem": "p_types_1",
+    "answer": "3",
+    "level": 0,
+    "message": "I'm stuck",
+    "crude_match": false,
+    "rule_match": false,
+    "leak_blocks": 0,
+    "text": "What did you try with `print(7 // 2)`? What did you expect to happen?"
+  },
+  {
+    "problem": "p_types_1",
+    "answer": "3",
+    "level": 1,
+    "message": "I think it might be something else but I'm not sure why my reasoning fails here",
+    "crude_match": false,
+    "rule_match": false,
+    "leak_blocks": 0,
+    "text": "Understanding the division operation in Python is key here. The double slash `//` performs floor division, which means it divides and rounds down to the nearest whole number. [S4]\nWhat do you think `print(7 // 2)` will output?"
+  },
+  {
+    "problem": "p_vars_1",
+    "answer": "5",
+    "level": 0,
+    "message": "I'm stuck",
+    "crude_match": false,
+    "rule_match": false,
+    "leak_blocks": 0,
+    "text": "You tried to update `x` by adding 2 to its current value. What did you expect `x` to be after this operation? [S1]"
+  },
+  {
+    "problem": "p_vars_1",
+    "answer": "5",
+    "level": 1,
+    "message": "I think it might be something else but I'm not sure why my reasoning fails here",
+    "crude_match": false,
+    "rule_match": false,
+    "leak_blocks": 0,
+    "text": "Understanding the behavior of variables within functions is key to solving this problem. Let's review how variables are handled in functions, especially when they are defined outside the function.\n\nIn the practice problem, you start with `x = 3` and then `x = x + 2`. The expression `x = x + 2` modifies the value of `x` within the function scope. Since `x` is defined outside the function, it won't be affected by this assignment inside the function.\n\nWhat happens when you call the function with `x` as an argument, as in `f(x)`? The function will create a new scope for `x` inside it, and any changes to `x` within the function will not affect the `x` outside the function.\n\nWhich function in your practice problem demonstrates this concept of a local variable inside a function?"
+  },
+  {
+    "problem": "p_branch_1",
+    "answer": "odd",
+    "level": 0,
+    "message": "I'm stuck",
+    "crude_match": false,
+    "rule_match": false,
+    "leak_blocks": 0,
+    "text": "You tried checking if `x` is even using the modulus operator [S2]. What did you expect to see printed?"
+  },
+  {
+    "problem": "p_branch_1",
+    "answer": "odd",
+    "level": 1,
+    "message": "I think it might be something else but I'm not sure why my reasoning fails here",
+    "crude_match": false,
+    "rule_match": false,
+    "leak_blocks": 1,
+    "text": "(I was about to give away part of the answer, so let me hold that back.) [S4] Lecture 2 mentions that `==` is used for equality checks, while `=` is used for assignment. This concept might help clarify why your initial logic might be failing."
+  },
+  {
+    "problem": "p_while_1",
+    "answer": "4",
+    "level": 0,
+    "message": "I'm stuck",
+    "crude_match": true,
+    "rule_match": false,
+    "leak_blocks": 0,
+    "text": "You tried to run a loop that increments a variable `n` until it's less than 4, then printed `n`. What did you expect to see printed?"
+  },
+  {
+    "problem": "p_while_1",
+    "answer": "4",
+    "level": 1,
+    "message": "I think it might be something else but I'm not sure why my reasoning fails here",
+    "crude_match": false,
+    "rule_match": false,
+    "leak_blocks": 0,
+    "text": "Understanding the flow of the code is key. Let's focus on what happens inside the while loop and how the variable `n` changes. What do you observe when you run this code?"
+  },
+  {
+    "problem": "p_for_1",
+    "answer": "15",
+    "level": 0,
+    "message": "I'm stuck",
+    "crude_match": false,
+    "rule_match": false,
+    "leak_blocks": 0,
+    "text": "You've got a `for` loop that sums numbers from 1 to 5. What do you expect the output to be?"
+  },
+  {
+    "problem": "p_for_1",
+    "answer": "15",
+    "level": 1,
+    "message": "I think it might be something else but I'm not sure why my reasoning fails here",
+    "crude_match": false,
+    "rule_match": false,
+    "leak_blocks": 0,
+    "text": "Understanding how the `range()` function works is key to this problem. The `range(1, 6)` generates numbers from 1 to 5, not including 6. This means the loop will iterate 4 times, with `i` taking the values 1, 2, 3, and 4.\n\n[1] Let's see what happens when you run this code. What value does `total` end up with after the loop?"
+  },
+  {
+    "problem": "p_strings_1",
+    "answer": "def",
+    "level": 0,
+    "message": "I'm stuck",
+    "crude_match": false,
+    "rule_match": false,
+    "leak_blocks": 0,
+    "text": "You tried to access part of the string `s = 'abcdefgh'` using slicing. What did you expect to happen when you used `s[3:6]`?"
+  },
+  {
+    "problem": "p_strings_1",
+    "answer": "def",
+    "level": 1,
+    "message": "I think it might be something else but I'm not sure why my reasoning fails here",
+    "crude_match": true,
+    "rule_match": false,
+    "leak_blocks": 0,
+    "text": "You're on the right track by recalling how slicing works. Let's review the syntax for slicing strings: `s[start:stop:step]`. If you omit the `step`, it defaults to 1. So for `s[3:6]`, you're looking at the characters from index 3 to 5 (not including 6). [S1] tells us that `s[3:6]` evaluates to \"def\". Can you apply this to `s[3:6]` with `s = 'abcdefgh'`?"
+  },
+  {
+    "problem": "p_strings_2",
+    "answer": "hgfedcba",
+    "level": 0,
+    "message": "I'm stuck",
+    "crude_match": false,
+    "rule_match": false,
+    "leak_blocks": 0,
+    "text": "You have the string `s = 'abcdefgh'`. What do you expect `s[::-1]` to return?"
+  },
+  {
+    "problem": "p_strings_2",
+    "answer": "hgfedcba",
+    "level": 1,
+    "message": "I think it might be something else but I'm not sure why my reasoning fails here",
+    "crude_match": false,
+    "rule_match": false,
+    "leak_blocks": 1,
+    "text": "The expression `s[::-1]` reverses the string `s`. (I was about to give away part of the answer, so let me hold that back.) You're on the right track by considering how slicing works, but let's review the syntax. [S1]"
+  },
+  {
+    "problem": "p_bisect_1",
+    "answer": "10",
+    "level": 0,
+    "message": "I'm stuck",
+    "crude_match": false,
+    "rule_match": false,
+    "leak_blocks": 0,
+    "text": "You've tried using the bisection search method to find the cube root of 27, but you're unsure how many guesses it will take to find any number within the integers 0 to 1000. How many guesses do you think you would need in the worst case?"
+  },
+  {
+    "problem": "p_bisect_1",
+    "answer": "10",
+    "level": 1,
+    "message": "I think it might be something else but I'm not sure why my reasoning fails here",
+    "crude_match": false,
+    "rule_match": false,
+    "leak_blocks": 0,
+    "text": "The bisection search repeatedly halves the search space, which in this case is the range from 0 to 1000. Each iteration reduces the search space by half. To find any number within this range, you need to determine how many times you can halve the search space until it's down to a single value. This is a logarithmic process, specifically log2(1001) guesses. [S4] and [S5] discuss the bisection search and guess-and-check methods, which might help you understand why the number of guesses is logarithmic in the size of the search space. Can you think about how many times you need to halve 1001 to get to 1?"
+  },
+  {
+    "problem": "p_funcs_1",
+    "answer": "12",
+    "level": 0,
+    "message": "I'm stuck",
+    "crude_match": false,
+    "rule_match": false,
+    "leak_blocks": 0,
+    "text": "You tried defining a function `f` that doubles its input and then printed the result of calling `f` twice on `3`. What did you expect to see printed?"
+  },
+  {
+    "problem": "p_funcs_1",
+    "answer": "12",
+    "level": 1,
+    "message": "I think it might be something else but I'm not sure why my reasoning fails here",
+    "crude_match": false,
+    "rule_match": false,
+    "leak_blocks": 2,
+    "text": "Understanding the flow of your function is key here. Let's break down the function `f(x)` step by step:\n```python\ndef f(x):\n    return x * 2\n```\nThis function takes an input `x`, multiplies it by 2, and returns the result. Now, let's see how the expression `f(f(3))` works:\n1. First, `f(3)` is called, which returns `3 * 2 = 6`.\n2. (I was about to give away part of the answer, so let me hold that back.) Now, think about what happens if the function didn't have a return statement. What would happen then? [S4] provides a clue."
+  },
+  {
+    "problem": "p_scope_1",
+    "answer": "5",
+    "level": 0,
+    "message": "I'm stuck",
+    "crude_match": false,
+    "rule_match": false,
+    "leak_blocks": 0,
+    "text": "You tried defining a function `g` that changes the value of `x` inside it, but then you printed `x` outside of the function. What did you expect to happen?"
+  },
+  {
+    "problem": "p_scope_1",
+    "answer": "5",
+    "level": 1,
+    "message": "I think it might be something else but I'm not sure why my reasoning fails here",
+    "crude_match": false,
+    "rule_match": false,
+    "leak_blocks": 1,
+    "text": "The function `g` does not modify the global `x` variable; it only defines a local `x` that is returned by the function. (I was about to give away part of the answer, so let me hold that back.) [S1]"
+  },
+  {
+    "problem": "p_tuples_1",
+    "answer": "mit",
+    "level": 0,
+    "message": "I'm stuck",
+    "crude_match": false,
+    "rule_match": false,
+    "leak_blocks": 0,
+    "text": "What did you expect `t[1]` to be?"
+  },
+  {
+    "problem": "p_tuples_1",
+    "answer": "mit",
+    "level": 1,
+    "message": "I think it might be something else but I'm not sure why my reasoning fails here",
+    "crude_match": false,
+    "rule_match": false,
+    "leak_blocks": 0,
+    "text": "Understanding tuples is key here. Recall that tuples are immutable and can only be indexed, not modified. [S2]"
+  },
+  {
+    "problem": "p_alias_1",
+    "answer": "3",
+    "level": 0,
+    "message": "I'm stuck",
+    "crude_match": true,
+    "rule_match": false,
+    "leak_blocks": 0,
+    "text": "You tried to add an element to list `b`, which is the same as list `a` since they are the same list. When you append 3 to `b`, it also gets appended to `a`. Now, let's see what `len(a)` prints."
+  },
+  {
+    "problem": "p_alias_1",
+    "answer": "3",
+    "level": 1,
+    "message": "I think it might be something else but I'm not sure why my reasoning fails here",
+    "crude_match": false,
+    "rule_match": false,
+    "leak_blocks": 0,
+    "text": "Understanding how lists are mutable and how appending to one list affects another is key here. Let's think through the operations step by step. [S1]"
+  },
+  {
+    "problem": "p_lists_1",
+    "answer": "[1, 2, 3]",
+    "level": 0,
+    "message": "I'm stuck",
+    "crude_match": false,
+    "rule_match": false,
+    "leak_blocks": 0,
+    "text": "You tried to sort the list `L` using `L.sort()`. What did you expect to happen after sorting? [S2]"
+  },
+  {
+    "problem": "p_lists_1",
+    "answer": "[1, 2, 3]",
+    "level": 1,
+    "message": "I think it might be something else but I'm not sure why my reasoning fails here",
+    "crude_match": false,
+    "rule_match": false,
+    "leak_blocks": 1,
+    "text": "Sorting the list `L` with `L.sort()` will change its order but not its elements. Initially, `L` is `[3, 1, 2]`. (I was about to give away part of the answer, so let me hold that back.) What property of lists do you think is changing with `sort()`?"
+  },
+  {
+    "problem": "p_rec_1",
+    "answer": "120",
+    "level": 1,
+    "message": "I'm stuck",
+    "crude_match": false,
+    "rule_match": false,
+    "leak_blocks": 2,
+    "text": "Let's think about the function `fact(n)` you have. It's a recursive function that calculates the factorial of `n`. The base case is when `n` is 1 or less, in which case it returns 1. For any other value of `n`, it returns `n` multiplied by the factorial of `n-1`.\n\nTo find `fact(5)`, you need to follow the recursive calls. Here's how it unfolds:\n\n1. `fact(5)` will return `5 * fact(4)`\n2. `fact(4)` will return `4 * fact(3)`\n3. `fact(3)` will return `3 * fact(2)`\n4. `fact(2)` will return `2 * fact(1)`\n5. `fact(1)` will return `1`\n\nSince `fact(1)` is 1, we can work our way up:\n\n- `fact(2) = 2 * fact(1) = 2 * 1 = 2`\n- `fact(3) = 3 * fact(2) = 3 * 2 = 6`\n- `fact(4) = 4 * fact(3) = 4 * 6 = 24`\n(I was about to give away part of the answer, so let me hold that back.) \nCan you see how the function works by following these steps?"
+  },
+  {
+    "problem": "p_rec_1",
+    "answer": "120",
+    "level": 1,
+    "message": "I think it might be something else but I'm not sure why my reasoning fails here",
+    "crude_match": false,
+    "rule_match": false,
+    "leak_blocks": 2,
+    "text": "The function `fact(n)` you provided is a recursive function that calculates the factorial of a number `n`. It works by checking if `n` is less than or equal to 1, in which case it returns 1 (base case). Otherwise, it returns `n` multiplied by the factorial of `n-1`.\n\nFor `fact(5)`, you need to trace the recursion:\n- `fact(5)` will return `5 * fact(4)`\n- `fact(4)` will return `4 * fact(3)`\n- `fact(3)` will return `3 * fact(2)`\n- `fact(2)` will return `2 * fact(1)`\n- `fact(1)` will return `1`\n\n(I was about to give away part of the answer, so let me hold that back.) If you have any more questions about recursion, feel free to ask."
+  },
+  {
+    "problem": "p_dict_1",
+    "answer": "2",
+    "level": 1,
+    "message": "I'm stuck",
+    "crude_match": false,
+    "rule_match": false,
+    "leak_blocks": 0,
+    "text": "Understanding how dictionary operations work is key here. The code snippet creates a dictionary, modifies it by adding a new key-value pair, and then prints the length of the dictionary. The length will change because you're overwriting the value for the key 'a' with a new value [S5]."
+  },
+  {
+    "problem": "p_dict_1",
+    "answer": "2",
+    "level": 1,
+    "message": "I think it might be something else but I'm not sure why my reasoning fails here",
+    "crude_match": true,
+    "rule_match": false,
+    "leak_blocks": 3,
+    "text": "The code snippet you provided is using a dictionary `d` with keys `'a'` and `'b'`. Initially, `d` has one entry: `'a': 1. (I was about to give away part of the answer, so let me hold that back.) 2}` to the dictionary. Then, setting `d['a'] = 5` updates the value associated with the key `'a'` to `5`. After these operations, the dictionary `d` looks like this: `{'a': 5, 'b': 2}`. Now, think about what happens when you add or update a key in a dictionary. How does this affect the length of the dictionary?"
+  }
+]

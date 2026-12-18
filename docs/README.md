@@ -3,14 +3,15 @@
 The engineering record of Scaffold: what it is meant to do, why each decision
 was made, what has actually been built, and what is still open.
 
-**Snapshot date:** 2026-12-17 · **Project stage:** design complete, no code written
+**Snapshot date:** 2026-12-18 · **Project stage:** working local build; all three products run end to end
 
-> **Read this first.** As of this snapshot, Scaffold exists only as a design.
-> There is no source code, no test suite, no git history, no infrastructure and
-> no measured result. Every capability in these docs carries a status label, and
-> nearly all of them are *Designed*. Where a section asks for a measurement that
-> does not exist yet, it says so and describes how the measurement will be taken.
-> This is on purpose: the docs record the real state, and grow as the build does.
+> **Read this first.** Scaffold now runs end to end on a laptop: real MIT
+> OpenCourseWare slides, a local open model (Ollama `qwen2.5:3b`), and local
+> emulators for Firestore, BigQuery and Cloud Storage. Every number in these docs
+> was measured on that stack and links to its record in [10](10-testing-and-evaluation.md)
+> or [benchmarks/](benchmarks/). Nothing has run in a cloud deployment or with
+> real students; the student-activity data is synthetic. Section 1 of
+> [05](05-engineering-implementation.md) is the source of truth for what exists.
 
 ## Status labels (used everywhere)
 
