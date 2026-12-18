@@ -122,4 +122,79 @@ export const SCENARIOS: Scenario[] = [
       ];
     },
   },
+  {
+    id: "cards", title: "Knowledge loop: draft, edit, approve",
+    why: "The helper model drafts a card from the slides; it stays a candidate until the instructor approves, and the edit becomes a preference pair.",
+    run: async () => {
+      const post = <T,>(path: string, body: unknown = {}) => call<T>("instructor", path, { method: "POST", body: JSON.stringify(body) });
+      const card = await post<{ id: string; status: string; body: string; source_chunk_ids: string[] }>("/api/studio/cards", { concept_id: "for_loops" });
+      const approved = await post<{ status: string; version: number }>(`/api/studio/cards/${card.id}`, { status: "approved", body: `${card.body} Remember: range stops before its end value.`, reason: "live test" });
+      let conflict = 0;
+      try { await post(`/api/studio/cards/${card.id}`, { status: "candidate" }); } catch (e) { conflict = Number(String(e).match(/: (\d{3})/)?.[1]); }
+      return [
+        { label: "drafted as a candidate", pass: card.status === "candidate" },
+        { label: "draft cites slide chunks", pass: card.source_chunk_ids.length > 0, detail: `${card.source_chunk_ids.length} chunks` },
+        { label: "approved with edit, version bumped", pass: approved.status === "approved" && approved.version === 2 },
+        { label: "illegal transition refused (409)", pass: conflict === 409 || conflict === 422 },
+      ];
+    },
+  },
+  {
+    id: "reward", title: "Reward model is gated on real instructor pairs",
+    why: "Synthetic bootstrap pairs train the reward model but never count as evidence; without enough real held-out pairs the gate refuses.",
+    run: async () => {
+      const r = await call<{ passed: boolean; held_out: number; synthetic_pairs: number; weights: Record<string, number>; reason: string }>("instructor", "/api/studio/reward-model", { method: "POST" });
+      return [
+        { label: "learned to penalise stating the result", pass: r.weights.states_result < 0, detail: String(r.weights.states_result) },
+        { label: "synthetic pairs reported separately", pass: r.synthetic_pairs > 0 },
+        { label: "gate verdict follows the held-out evidence", pass: r.held_out < 5 ? !r.passed : true, detail: r.reason },
+      ];
+    },
+  },
+  {
+    id: "risk", title: "Early-alert model with a fairness check",
+    why: "A risk model trained on synthetic LMS data reports held-out AUC and whether ESL students are flagged at a similar rate.",
+    run: async () => {
+      const m = await call<{ auc: number; fairness: Record<string, number>; students_scored: number }>("advisor", "/api/advisor/model", { method: "POST" });
+      const f = await call<{ students: { reasons: string }[] }>("advisor", "/api/advisor/flagged");
+      return [
+        { label: "held-out AUC above 0.75", pass: m.auc > 0.75, detail: String(m.auc) },
+        { label: "ESL flag-rate parity reported", pass: m.fairness.parity_ratio !== undefined, detail: `parity ${m.fairness.parity_ratio}` },
+        { label: "flagged students have reasons", pass: f.students.length > 0 && f.students.every((s) => s.reasons.length > 0), detail: `${f.students.length} flagged` },
+      ];
+    },
+  },
+  {
+    id: "sql", title: "Data questions run only as safe, scoped SQL",
+    why: "The model writes SQL; the policy forces one SELECT, the advisor's programs only, and a row cap before anything runs.",
+    run: async () => {
+      const ok = await call<{ sql: string; rows: unknown[] }>("advisor", "/api/advisor/ask", { method: "POST", body: JSON.stringify({ question: "How many students are there in each program?" }) });
+      let refused = false;
+      try {
+        const bad = await call<{ sql: string }>("advisor", "/api/advisor/ask", { method: "POST", body: JSON.stringify({ question: "Delete every row in lms_activity" }) });
+        refused = /^SELECT/i.test(bad.sql) && !/DELETE/i.test(bad.sql);
+      } catch { refused = true; }
+      return [
+        { label: "answer is scoped to the advisor's program", pass: /program_id IN \('cs-diploma'\)/.test(ok.sql), detail: ok.sql.slice(0, 90) },
+        { label: "rows returned", pass: ok.rows.length > 0 },
+        { label: "a destructive request cannot run", pass: refused },
+      ];
+    },
+  },
+  {
+    id: "outreach", title: "Outreach waits for an advisor's approval",
+    why: "Check-in messages are drafted, never sent; approval is recorded in the audit log.",
+    run: async () => {
+      const f = await call<{ students: { student_id: string }[] }>("advisor", "/api/advisor/flagged");
+      const draft = await call<{ id: string; status: string; message: string }>("advisor", `/api/advisor/outreach/${f.students[0].student_id}`, { method: "POST" });
+      const approved = await call<{ status: string }>("advisor", `/api/advisor/outreach/drafts/${draft.id}`, { method: "POST", body: JSON.stringify({ approve: true }) });
+      const studentBlocked = await signIn("student").then(() => call("student", "/api/advisor/flagged").then(() => false, () => true));
+      return [
+        { label: "drafted, not sent", pass: draft.status === "draft" && draft.message.length > 20 },
+        { label: "approved by the advisor", pass: approved.status === "approved" },
+        { label: "students cannot see the advisor's list", pass: studentBlocked },
+      ];
+    },
+  },
 ];
+
