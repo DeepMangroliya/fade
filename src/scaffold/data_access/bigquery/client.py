@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 from typing import Any
 
+from google.api_core.exceptions import NotFound
 from google.auth.credentials import AnonymousCredentials
 from google.cloud import bigquery
 
@@ -69,13 +70,30 @@ class Warehouse:
         return f"`{self.project}.{self.dataset}.{name}`"
 
     async def ensure_schema(self) -> None:
+        # Look before creating: the emulator answers "already exists" with a 500, which the client
+        # library retries for ten minutes instead of treating it as the 409 real BigQuery sends.
         def create() -> None:
-            self._client.create_dataset(f"{self.project}.{self.dataset}", exists_ok=True)
+            dataset_id = f"{self.project}.{self.dataset}"
+            existing = (
+                {t.table_id for t in self._client.list_tables(dataset_id)}
+                if self._exists(dataset_id)
+                else None
+            )
+            if existing is None:
+                self._client.create_dataset(dataset_id)
+                existing = set()
             for name, schema in TABLES.items():
-                table = bigquery.Table(f"{self.project}.{self.dataset}.{name}", schema=schema)
-                self._client.create_table(table, exists_ok=True)
+                if name not in existing:
+                    self._client.create_table(bigquery.Table(f"{dataset_id}.{name}", schema=schema))
 
         await asyncio.to_thread(create)
+
+    def _exists(self, dataset_id: str) -> bool:
+        try:
+            self._client.get_dataset(dataset_id)
+        except NotFound:
+            return False
+        return True
 
     async def insert(self, table: str, rows: list[dict[str, Any]]) -> None:
         if not rows:

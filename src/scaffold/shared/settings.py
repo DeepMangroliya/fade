@@ -52,9 +52,13 @@ class RetrievalCfg(BaseModel):
     candidates: int = 20  # from each of vector and keyword search
     top_k: int = 5  # passages given to the model
     rrf_k: int = 60  # reciprocal-rank-fusion constant from the original RRF paper
+    # Keyword (BM25) list weight in the fusion; set from the retrieval evaluation, see docs/10.
+    keyword_weight: float = 0.1
+    # Cross-encoder reranking; off because it lowered recall on the slide corpus (docs/10).
+    rerank: bool = False
     reranker: str = "Xenova/ms-marco-MiniLM-L-6-v2"
-    # Below this reranker score no passage counts as evidence.
-    min_evidence_score: float = 0.0
+    # Below this best cosine similarity the material is treated as not covering the question.
+    min_similarity: float = 0.64
     # A cited sentence must share this much content with its passage to count as supported.
     min_support: float = 0.18
 
