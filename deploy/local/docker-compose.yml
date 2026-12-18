@@ -1,0 +1,22 @@
+# Local stand-ins for the cloud services Scaffold uses. No accounts or credentials needed.
+# Firestore runs from the gcloud emulator (see scripts/dev-up.sh); everything else runs here.
+services:
+  bigquery:
+    image: ghcr.io/goccy/bigquery-emulator:latest
+    platform: linux/amd64
+    command: ["--project=scaffold-local", "--dataset=scaffold"]
+    ports: ["9050:9050"]
+
+  gcs:
+    image: fsouza/fake-gcs-server:latest
+    command: ["-scheme", "http", "-port", "4443", "-external-url", "http://localhost:4443"]
+    ports: ["4443:4443"]
+
+  vectors:
+    # Redis Stack ships the search module redisvl needs; production uses Valkey with search.
+    image: redis/redis-stack-server:latest
+    ports: ["6379:6379"]
+
+  phoenix:
+    image: arizephoenix/phoenix:latest
+    ports: ["6006:6006", "4317:4317"]
