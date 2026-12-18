@@ -15,8 +15,9 @@ class ModelCfg(BaseModel):
     """Which language models answer, and where they run."""
 
     provider: Literal["ollama", "anthropic"] = "ollama"
-    tutor: str = "qwen2.5:7b"
-    helper: str = "qwen2.5:7b"
+    # The 3B model: on a 16 GB laptop the 7B generated 4.4 tokens/s against 10.5-11.2 for the 3B (docs/10).
+    tutor: str = "qwen2.5:3b"
+    helper: str = "qwen2.5:3b"
     ollama_url: str = "http://localhost:11434/v1"
     # Output tokens per reply; tutoring replies are short by design.
     max_tokens: int = 700

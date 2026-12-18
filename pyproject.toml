@@ -35,6 +35,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest>=8.3",
+    "pytest-xdist>=3.6",
     "pytest-asyncio>=0.25",
     "hypothesis>=6.120",
     "mypy==1.15.0",
@@ -75,6 +76,8 @@ testpaths = ["tests"]
 markers = ["integration: needs the local emulators and Ollama running"]
 
 [tool.importlinter]
+# Needed for the rule that keeps pydantic_ai out of data_access.
+include_external_packages = true
 root_packages = ["scaffold"]
 
 [[tool.importlinter.contracts]]
