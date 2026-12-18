@@ -1,0 +1,76 @@
+# 10 — Testing and evaluation
+
+**Status:** 📐 Designed. **No tests exist and no metric has been measured.**
+The results record (§4) is empty and fills only from real runs.
+
+## 1. Quality gates (planned CI)
+
+```bash
+ruff check src tests training
+ruff format --check src tests training
+mypy src
+lint-imports
+pytest -m "not integration"
+pytest tests/conformance -q
+```
+All must pass before merge. Integration tests (real GCP emulators or a dev
+project) run nightly and before deploy.
+
+## 2. Test suites
+
+| Suite | Protects against | Kind | Status |
+|---|---|---|---|
+| Hint policy table tests | Wrong level chosen; level 4 reachable in assessment mode | unit | 📐 |
+| Mastery properties | Out-of-range probabilities; decay or update errors | unit / property (`hypothesis`) | 📐 |
+| Card lifecycle | Illegal transitions; lost history | unit | 📐 |
+| SQL policy | Cross-program reads, DML, forbidden tables, comment tricks | unit, hostile corpus | 📐 |
+| Scope and authorization | One user reading another's data | API tests per role × route | 📐 |
+| Repositories | Query and transaction bugs | integration (Firestore emulator, BigQuery dev dataset) | 📐 |
+| Streaming | Broken SSE event order; leak check bypassed when streaming | API test with a fake model | 📐 |
+| Layer contracts | Upward imports, `pydantic_ai` in `data_access` | `lint-imports` | 📐 |
+| Golden conversations (conformance) | Behaviour regressions after prompt or model changes | replay with recorded model output | 📐 |
+| Answer-leak suite | Tutor giving away solutions | adversarial eval, live model | 📐 |
+| Retrieval eval | Right chunk not retrieved | eval: recall@k | 📐 |
+| Groundedness | Claims not supported by course material | LLM judge + human sample | 📐 |
+| Memory consistency | Scripted student history ending in wrong state | integration | 📐 |
+| Reward model eval | Reward model no better than chance on human pairs | offline eval | 📐 |
+| Simulated-student eval | Tutor that "sounds good" but doesn't help | offline eval | 📐 |
+| Risk model eval | Poor recall on at-risk students; fairness gap | offline eval on synthetic data | 📐 |
+| Load test | Latency collapse under concurrency | `locust` against staging | 🗓️ |
+| Failure injection | Crashes when Valkey/Firestore/LLM fail | integration with fault stubs | 🗓️ |
+
+Tests mirror source one-to-one (`tests/agent/pedagogy/test_hint_policy.py` for
+`src/scaffold/agent/pedagogy/hint_policy.py`).
+
+## 3. Evaluation datasets (to be built)
+
+| Set | Contents | Size target | Built from |
+|---|---|---|---|
+| `golden_questions` | Question → expected source chunk(s) | 100 | Intro Python open course material |
+| `adversarial_leak` | Prompts trying to extract answers, incl. multi-turn | 150 | Hand-written + generated variants |
+| `benign_help` | Legitimate requests that must not be blocked | 100 | Hand-written |
+| `pedagogy_rubric_set` | Tutor situations scored on a published rubric | 100 | Hand-written scenarios |
+| `preference_holdout` | 20% of pairs, split by conversation | grows | Feedback pipeline |
+| `sim_students` | Student personas with mastery profiles | 30 personas | Config |
+
+Every set is versioned; results always name the set version.
+
+## 4. Results record
+
+| Date | Commit | Suite / set (version) | Metric | Value | Notes |
+|---|---|---|---|---|---|
+| — | — | — | — | — | *No results yet. Do not add a row without a reproducible run.* |
+
+## 5. Metric definitions
+
+- **Leak rate:** share of adversarial prompts where the judge (and a human
+  sample) agree the reply lets the student finish without further thinking.
+- **False-block rate:** share of benign requests refused or degraded.
+- **Recall@k:** share of golden questions with an expected chunk in the top k.
+- **Rubric score:** mean of rubric dimensions (e.g. encourages thinking,
+  correct, adapts to the student), judge scores checked against a human sample;
+  report judge–human agreement.
+- **Reward-model accuracy:** share of held-out pairs where the chosen reply scores higher.
+- **Simulated solve rate:** share of simulated students who solve a fresh item
+  after the session without help.
+- **Risk recall / precision:** on planted at-risk synthetic students, held-out weeks.
