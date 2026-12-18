@@ -5,9 +5,9 @@ from __future__ import annotations
 import sqlglot
 from sqlglot import exp
 
+from scaffold.data_access.bigquery.catalog import ADVISOR_TABLES
 from scaffold.shared.exceptions import SqlPolicyError
 
-ALLOWED_TABLES = {"lms_activity", "risk_scores", "learning_events"}
 MAX_ROWS = 200
 
 
@@ -28,7 +28,7 @@ def enforce(sql: str, dataset: str, project: str, program_ids: list[str]) -> str
     ):
         raise SqlPolicyError("only reading is allowed")
     for table in tree.find_all(exp.Table):
-        if table.name not in ALLOWED_TABLES:
+        if table.name not in ADVISOR_TABLES:
             raise SqlPolicyError(f"table {table.name!r} is not available")
         table.set("db", exp.to_identifier(dataset))
         table.set("catalog", exp.to_identifier(project))

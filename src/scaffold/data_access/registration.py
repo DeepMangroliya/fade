@@ -17,6 +17,7 @@ from scaffold.data_access.firestore.outreach_store import OutreachStore
 from scaffold.data_access.reranking.cross_encoder import Reranker
 from scaffold.data_access.storage.client import MaterialStore
 from scaffold.data_access.vectors.course_index import CourseIndex
+from scaffold.data_access.vectors.schema_index import SchemaIndex
 from scaffold.shared.settings import ScaffoldSettings
 
 
@@ -30,6 +31,7 @@ class DataAccess:
     warehouse: Warehouse
     materials: MaterialStore
     index: CourseIndex
+    schema_index: SchemaIndex
     embedder: Embedder
     reranker: Reranker
     http: httpx.AsyncClient
@@ -39,6 +41,7 @@ class DataAccess:
         await self.warehouse.ensure_schema()
         await self.materials.ensure_bucket()
         await self.index.ensure()
+        await self.schema_index.ensure()
 
     async def close(self) -> None:
         await self.http.aclose()
@@ -58,6 +61,7 @@ def build_data_access(settings: ScaffoldSettings) -> DataAccess:
         warehouse=Warehouse(gcp.project, gcp.dataset, gcp.bigquery_endpoint, gcp.max_query_bytes),
         materials=MaterialStore(gcp.project, gcp.bucket, gcp.storage_endpoint),
         index=CourseIndex(settings.retrieval.redis_url, settings.embedding.dimensions),
+        schema_index=SchemaIndex(settings.retrieval.redis_url, settings.embedding.dimensions),
         embedder=Embedder(settings.embedding.ollama_url, settings.embedding.model, http),
         reranker=Reranker(settings.retrieval.reranker),
         http=http,

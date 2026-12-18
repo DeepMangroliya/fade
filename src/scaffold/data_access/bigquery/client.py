@@ -1,4 +1,4 @@
-"""The analytics warehouse: learning events, synthetic activity, risk scores and evaluation runs."""
+"""The analytics warehouse; its tables are defined in ``catalog.py``."""
 
 from __future__ import annotations
 
@@ -9,49 +9,12 @@ from google.api_core.exceptions import NotFound
 from google.auth.credentials import AnonymousCredentials
 from google.cloud import bigquery
 
+from scaffold.data_access.bigquery.catalog import CATALOG
 from scaffold.shared.exceptions import BackendError
 
-_S = bigquery.SchemaField
 TABLES: dict[str, list[bigquery.SchemaField]] = {
-    "learning_events": [
-        _S("student_id", "STRING"),
-        _S("program_id", "STRING"),
-        _S("course_id", "STRING"),
-        _S("concept_id", "STRING"),
-        _S("problem_id", "STRING"),
-        _S("hint_level", "INT64"),
-        _S("outcome", "STRING"),
-        _S("card_ids", "STRING"),
-        _S("at", "TIMESTAMP"),
-    ],
-    "lms_activity": [
-        _S("student_id", "STRING"),
-        _S("program_id", "STRING"),
-        _S("week", "INT64"),
-        _S("logins", "INT64"),
-        _S("submissions", "INT64"),
-        _S("late_submissions", "INT64"),
-        _S("avg_quiz", "FLOAT64"),
-        _S("tutor_turns", "INT64"),
-        _S("esl", "BOOL"),
-        _S("withdrew", "BOOL"),
-    ],
-    "risk_scores": [
-        _S("student_id", "STRING"),
-        _S("program_id", "STRING"),
-        _S("week", "INT64"),
-        _S("score", "FLOAT64"),
-        _S("reasons", "STRING"),
-        _S("model_version", "STRING"),
-    ],
-    "eval_runs": [
-        _S("run_id", "STRING"),
-        _S("suite", "STRING"),
-        _S("metric", "STRING"),
-        _S("value", "FLOAT64"),
-        _S("candidate", "STRING"),
-        _S("at", "TIMESTAMP"),
-    ],
+    t.name: [bigquery.SchemaField(c.name, c.type, description=c.description) for c in t.columns]
+    for t in CATALOG
 }
 
 

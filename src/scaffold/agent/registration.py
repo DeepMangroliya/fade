@@ -5,6 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from scaffold.agent.advisor.advisor_service import Advisor
+from scaffold.agent.advisor.data_questions import DataQuestions
+from scaffold.agent.advisor.schema_slice import SchemaSlicer
 from scaffold.agent.feedback.comparisons import ComparisonMaker
 from scaffold.agent.ingestion.pipeline import IngestionPipeline
 from scaffold.agent.knowledge.card_drafter import CardDrafter
@@ -28,6 +30,11 @@ class AgentServices:
     tutor: TutorTurn
     studio: Studio
     advisor: Advisor
+    schema_slicer: SchemaSlicer
+
+    async def prepare(self) -> None:
+        """Index anything derived from code, such as the warehouse schema cards."""
+        await self.schema_slicer.prepare()
 
 
 def build_agent_services(settings: ScaffoldSettings, data: DataAccess) -> AgentServices:
@@ -53,6 +60,13 @@ def build_agent_services(settings: ScaffoldSettings, data: DataAccess) -> AgentS
         drafter=CardDrafter(helper, data.index),
         comparisons=ComparisonMaker(helper, search),
     )
-    advisor = Advisor(agent=helper, warehouse=data.warehouse, outreach=data.outreach, audit=data.audit)
+    slicer = SchemaSlicer(data.schema_index, data.embedder)
+    advisor = Advisor(
+        agent=helper,
+        warehouse=data.warehouse,
+        questions=DataQuestions(helper, data.warehouse, slicer),
+        outreach=data.outreach,
+        audit=data.audit,
+    )
     ingestion = IngestionPipeline(data.materials, data.index, data.embedder)
-    return AgentServices(pack, search, ingestion, tutor, studio, advisor)
+    return AgentServices(pack, search, ingestion, tutor, studio, advisor, slicer)

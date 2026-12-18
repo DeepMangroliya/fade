@@ -56,15 +56,22 @@ class HybridSearch:
         return await self._index.by_vector(course_id, vector, self._cfg.candidates)
 
 
+def rank_fusion_scores(
+    rankings: list[list[str]], k: int, weights: list[float] | None = None
+) -> dict[str, float]:
+    """Score ids by the sum of weight / (k + rank) over the ranked lists they appear in."""
+    scores: dict[str, float] = {}
+    for ranking, weight in zip(rankings, weights or [1.0] * len(rankings), strict=True):
+        for rank, item in enumerate(ranking, start=1):
+            scores[item] = scores.get(item, 0.0) + weight / (k + rank)
+    return scores
+
+
 def reciprocal_rank_fusion(
     rankings: list[list[Passage]], k: int, weights: list[float] | None = None
 ) -> list[Passage]:
-    """Merge rankings: each passage scores the sum of weight / (k + rank) over the lists it appears in."""
-    scores: dict[str, float] = {}
-    passages: dict[str, Passage] = {}
-    for ranking, weight in zip(rankings, weights or [1.0] * len(rankings), strict=True):
-        for rank, passage in enumerate(ranking, start=1):
-            scores[passage.chunk_id] = scores.get(passage.chunk_id, 0.0) + weight / (k + rank)
-            passages.setdefault(passage.chunk_id, passage)
+    """Merge passage rankings by reciprocal rank, best first, with the fused score on each passage."""
+    passages = {p.chunk_id: p for ranking in rankings for p in ranking}
+    scores = rank_fusion_scores([[p.chunk_id for p in r] for r in rankings], k, weights)
     order = sorted(scores, key=lambda cid: scores[cid], reverse=True)
     return [passages[cid].model_copy(update={"score": scores[cid]}) for cid in order]

@@ -24,7 +24,9 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
         setup_tracing(settings.tracing.endpoint)
     data = build_data_access(settings)
     await data.prepare()
-    app.state.resources = AppResources(settings, data, build_agent_services(settings, data))
+    services = build_agent_services(settings, data)
+    await services.prepare()
+    app.state.resources = AppResources(settings, data, services)
     yield
     await app.state.resources.agent.tutor.drain()
     await data.close()

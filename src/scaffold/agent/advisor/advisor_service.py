@@ -19,13 +19,19 @@ from scaffold.shared.scope import Scope
 
 class Advisor:
     def __init__(
-        self, *, agent: Agent[None, str], warehouse: Warehouse, outreach: OutreachStore, audit: AuditLog
+        self,
+        *,
+        agent: Agent[None, str],
+        warehouse: Warehouse,
+        questions: DataQuestions,
+        outreach: OutreachStore,
+        audit: AuditLog,
     ) -> None:
         self._agent = agent
         self._warehouse = warehouse
         self._outreach = outreach
         self._audit = audit
-        self._questions = DataQuestions(agent, warehouse)
+        self._questions = questions
         self.model: RiskModel | None = None
 
     async def retrain(self) -> dict[str, object]:
